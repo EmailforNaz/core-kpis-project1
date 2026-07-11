@@ -12,3 +12,4 @@ pymysql>=1.1.0           # the actual MySQL "translator" sqlalchemy uses
 streamlit>=1.28.0        # for building our interactive web dashboard
 plotly>=5.17.0           # for drawing interactive charts on the dashboard
 statsmodels>=0.14.0       # statistical tools, useful for time-series forecasting
+pytest>=7.4.0             # for running our automated tests (tests/ folder)
