@@ -8,13 +8,35 @@ mobile operator's network.
 Every line of code in this project has a plain-English comment above
 it, written so a 6th-grade student could follow along.
 
-## Project Status: Phase 1 Complete ✅
+## Project Status: Phase 2 Complete ✅
 
 - [x] **Phase 1** — Project skeleton, config system, swappable data layer (CSV ↔ MySQL), KPI data simulator
-- [ ] Phase 2 — Anomaly detection engine
+- [x] **Phase 2** — Anomaly detection engine (threshold + statistical + ML, combined)
 - [ ] Phase 3 — Health scoring system
 - [ ] Phase 4 — Prediction engine (forecast degradation hours ahead)
 - [ ] Phase 5 — Dashboard + alerting
+
+## How Anomaly Detection Works (Phase 2)
+
+Three detectors run on every KPI reading, and the engine reports the
+**worst (most serious)** of their three opinions — a safety-first
+"don't miss a real problem" approach:
+
+1. **Threshold detector** (`threshold_detector.py`) — checks each
+   reading against the warning/critical lines defined in
+   `kpi_config.yaml`. Simple, instant, fully explainable.
+2. **Statistical detector** (`statistical_detector.py`) — uses a
+   rolling Z-score to catch a KPI behaving unusually **compared to its
+   own recent normal**, even while still technically inside the safe
+   zone. Often an early warning before a hard threshold is crossed.
+3. **ML detector** (`ml_detector.py`) — uses scikit-learn's Isolation
+   Forest to catch unusual **combinations** across all 15 KPIs at once
+   (each one slightly "off," but the combination is a real problem).
+
+`anomaly_engine.py` ties all three together (`AnomalyDetectionEngine`)
+and produces one final severity + a plain-English reason per reading,
+plus a `summarize_anomalies()` helper for a quick "what needs my
+attention" view.
 
 ## The 15 KPIs Being Tracked
 
