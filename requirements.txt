@@ -1,0 +1,14 @@
+# requirements.txt
+# WHAT IS THIS FILE? A shopping list of external Python tools (libraries)
+# our project needs. Anyone can install everything on this list at once
+# by running:   pip install -r requirements.txt
+
+pandas>=2.0.0          # for working with data tables (like Excel in Python)
+numpy>=1.24.0           # for fast number crunching and math
+pyyaml>=6.0              # for reading our kpi_config.yaml settings file
+scikit-learn>=1.3.0      # machine learning tools (anomaly detection models)
+sqlalchemy>=2.0.0        # lets us talk to databases like MySQL
+pymysql>=1.1.0           # the actual MySQL "translator" sqlalchemy uses
+streamlit>=1.28.0        # for building our interactive web dashboard
+plotly>=5.17.0           # for drawing interactive charts on the dashboard
+statsmodels>=0.14.0       # statistical tools, useful for time-series forecasting

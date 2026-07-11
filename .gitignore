@@ -1,0 +1,19 @@
+# .gitignore
+# WHAT IS THIS FILE? A list of files/folders we do NOT want Git to track
+# or save in our project history. Think of it as "things to leave out of
+# the photo album" - temp files, generated data, and secret passwords.
+
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# We ignore the actual generated CSV data file, because it's large and
+# can always be re-created by running the simulator again. We keep a
+# small SAMPLE file instead (see data/kpi_data_sample.csv).
+data/kpi_data.csv
+
+# Never commit secret passwords or environment-specific settings.
+.env
+*.log

@@ -1,0 +1,203 @@
+# ============================================================================
+# kpi_config.yaml
+# WHAT IS THIS FILE?
+# This is like a "rulebook" for our 15 KPIs (Key Performance Indicators).
+# A KPI is just a number that tells us "how well is the network doing?"
+# Example: "Attach Success Rate" tells us how many phones connected OK.
+#
+# Instead of hiding these numbers deep inside code, we keep them here.
+# That way, a network engineer can open this ONE file and tune the system
+# without touching any Python code. This is a very common real-world
+# practice called "externalizing configuration."
+# ============================================================================
+
+# GENERAL SETTINGS
+# data_source tells the program WHERE to read KPI numbers from.
+# Right now it is "csv" (reading from a CSV file, like an Excel sheet).
+# Later, we can flip this single word to "mysql" and the program will
+# read from a real MySQL database instead - no other code changes needed!
+data_source:
+  type: "csv"              # options: "csv" or "mysql"
+  csv:
+    file_path: "data/kpi_data.csv"   # where the CSV lives
+  mysql:
+    host: "localhost"        # address of the MySQL server (change when ready)
+    port: 3306                # standard MySQL door number
+    database: "core_kpis_db"  # name of the database
+    table: "kpi_measurements" # name of the table holding KPI rows
+    user: "CHANGE_ME"         # username (fill in for real deployment)
+    password: "CHANGE_ME"     # password (better: use environment variable!)
+
+# ============================================================================
+# THE 15 KPIs
+# For each KPI we store:
+#   - unit: what the number is measured in (percent, milliseconds, etc.)
+#   - direction: "higher_is_better" or "lower_is_better"
+#       (Example: Success Rate -> higher is better.
+#        Example: Drop Rate -> lower is better, dropping calls is bad!)
+#   - normal_min / normal_max: the healthy range we expect on a good day
+#   - warning_threshold: if KPI crosses this, we say "getting worried"
+#   - critical_threshold: if KPI crosses this, we say "this is an emergency"
+#   - weight: how important this KPI is when we compute one overall
+#             "network health score" (bigger weight = matters more)
+# ============================================================================
+kpis:
+  attach_success_rate:
+    display_name: "Attach Success Rate"
+    unit: "%"
+    direction: "higher_is_better"
+    normal_min: 98.0
+    normal_max: 99.9
+    warning_threshold: 97.0
+    critical_threshold: 95.0
+    weight: 10
+
+  erab_setup_success_rate:
+    display_name: "E-RAB Setup Success Rate"
+    unit: "%"
+    direction: "higher_is_better"
+    normal_min: 98.0
+    normal_max: 99.9
+    warning_threshold: 97.0
+    critical_threshold: 95.0
+    weight: 9
+
+  erab_drop_rate:
+    display_name: "E-RAB Drop Rate"
+    unit: "%"
+    direction: "lower_is_better"
+    normal_min: 0.1
+    normal_max: 1.0
+    warning_threshold: 1.5
+    critical_threshold: 2.5
+    weight: 9
+
+  paging_success_rate:
+    display_name: "Paging Success Rate"
+    unit: "%"
+    direction: "higher_is_better"
+    normal_min: 95.0
+    normal_max: 99.5
+    warning_threshold: 93.0
+    critical_threshold: 90.0
+    weight: 6
+
+  sgw_session_setup_success_rate:
+    display_name: "SGW Session Setup Success Rate"
+    unit: "%"
+    direction: "higher_is_better"
+    normal_min: 98.0
+    normal_max: 99.9
+    warning_threshold: 97.0
+    critical_threshold: 95.0
+    weight: 8
+
+  pgw_session_setup_success_rate:
+    display_name: "PGW Session Setup Success Rate"
+    unit: "%"
+    direction: "higher_is_better"
+    normal_min: 98.0
+    normal_max: 99.9
+    warning_threshold: 97.0
+    critical_threshold: 95.0
+    weight: 8
+
+  hss_auth_success_rate:
+    display_name: "HSS Authentication Success Rate"
+    unit: "%"
+    direction: "higher_is_better"
+    normal_min: 99.0
+    normal_max: 99.99
+    warning_threshold: 98.0
+    critical_threshold: 96.0
+    weight: 7
+
+  gtpc_signaling_success_rate:
+    display_name: "GTP-C Signaling Success Rate"
+    unit: "%"
+    direction: "higher_is_better"
+    normal_min: 98.0
+    normal_max: 99.9
+    warning_threshold: 97.0
+    critical_threshold: 95.0
+    weight: 6
+
+  gtpu_packet_loss_rate:
+    display_name: "GTP-U Packet Loss Rate"
+    unit: "%"
+    direction: "lower_is_better"
+    normal_min: 0.0
+    normal_max: 0.5
+    warning_threshold: 1.0
+    critical_threshold: 2.0
+    weight: 8
+
+  handover_success_rate:
+    display_name: "Handover Success Rate"
+    unit: "%"
+    direction: "higher_is_better"
+    normal_min: 97.0
+    normal_max: 99.5
+    warning_threshold: 95.0
+    critical_threshold: 92.0
+    weight: 8
+
+  volte_ims_registration_success_rate:
+    display_name: "VoLTE/IMS Registration Success Rate"
+    unit: "%"
+    direction: "higher_is_better"
+    normal_min: 98.0
+    normal_max: 99.8
+    warning_threshold: 96.5
+    critical_threshold: 94.0
+    weight: 7
+
+  core_network_latency_ms:
+    display_name: "Core Network Latency"
+    unit: "ms"
+    direction: "lower_is_better"
+    normal_min: 5.0
+    normal_max: 20.0
+    warning_threshold: 30.0
+    critical_threshold: 50.0
+    weight: 7
+
+  average_throughput_mbps:
+    display_name: "Average Throughput"
+    unit: "Mbps"
+    direction: "higher_is_better"
+    normal_min: 20.0
+    normal_max: 100.0
+    warning_threshold: 15.0
+    critical_threshold: 8.0
+    weight: 6
+
+  pdn_connectivity_success_rate:
+    display_name: "PDN Connectivity Success Rate"
+    unit: "%"
+    direction: "higher_is_better"
+    normal_min: 98.0
+    normal_max: 99.7
+    warning_threshold: 96.5
+    critical_threshold: 94.0
+    weight: 6
+
+  core_node_availability:
+    display_name: "Core Node Availability"
+    unit: "%"
+    direction: "higher_is_better"
+    normal_min: 99.9
+    normal_max: 100.0
+    warning_threshold: 99.5
+    critical_threshold: 98.5
+    weight: 10
+
+# ============================================================================
+# SIMULATION SETTINGS (only used when we generate fake/practice data)
+# ============================================================================
+simulation:
+  start_date: "2026-06-01 00:00:00"   # first timestamp of fake data
+  interval_minutes: 15                 # one data point every 15 minutes
+  days: 30                             # how many days of fake history to make
+  num_nodes: 3                         # pretend we have 3 core sites/nodes
+  anomaly_probability: 0.02            # 2% chance any given point is "abnormal"
