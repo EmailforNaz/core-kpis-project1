@@ -8,13 +8,35 @@ mobile operator's network.
 Every line of code in this project has a plain-English comment above
 it, written so a 6th-grade student could follow along.
 
-## Project Status: Phase 2 Complete ✅
+## Project Status: Phase 3 Complete ✅
 
 - [x] **Phase 1** — Project skeleton, config system, swappable data layer (CSV ↔ MySQL), KPI data simulator
 - [x] **Phase 2** — Anomaly detection engine (threshold + statistical + ML, combined)
-- [ ] Phase 3 — Health scoring system
+- [x] **Phase 3** — Health scoring system (0–100 score, per-node + network-wide, with trend)
 - [ ] Phase 4 — Prediction engine (forecast degradation hours ahead)
 - [ ] Phase 5 — Dashboard + alerting
+
+## How Health Scoring Works (Phase 3)
+
+1. **`kpi_normalizer.py`** — converts each KPI's raw value (whatever
+   its unit) into a common 0–100 "goodness score": 100 = perfectly
+   healthy, 70 = right at the warning line, 40 = right at the critical
+   line, trending to 0 the further past critical it gets.
+2. **`health_calculator.py`** — combines all 15 per-KPI scores into
+   one overall score per node, using each KPI's `weight` from the
+   config (so Core Node Availability matters more than Throughput). If
+   Phase 2's anomaly engine flagged a KPI as warning/critical at that
+   moment, an extra penalty is applied. Also rolls per-node scores up
+   into one network-wide score, always calling out the **worst** node
+   specifically (a good average can hide one sick node).
+3. **`health_trend.py`** — calculates health score across a stretch of
+   time and compares the recent average against the period just
+   before it, to label the trend as improving / worsening / stable —
+   an early warning signal, not just a single snapshot number.
+
+Every score comes with a full **breakdown** (`kpi_breakdown` in the
+result) showing exactly how each of the 15 KPIs contributed — no
+"black box" numbers, everything is traceable back to real values.
 
 ## How Anomaly Detection Works (Phase 2)
 
