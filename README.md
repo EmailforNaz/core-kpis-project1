@@ -8,13 +8,37 @@ mobile operator's network.
 Every line of code in this project has a plain-English comment above
 it, written so a 6th-grade student could follow along.
 
-## Project Status: Phase 3 Complete ✅
+## Project Status: Phase 4 Complete ✅
 
 - [x] **Phase 1** — Project skeleton, config system, swappable data layer (CSV ↔ MySQL), KPI data simulator
 - [x] **Phase 2** — Anomaly detection engine (threshold + statistical + ML, combined)
 - [x] **Phase 3** — Health scoring system (0–100 score, per-node + network-wide, with trend)
-- [ ] Phase 4 — Prediction engine (forecast degradation hours ahead)
+- [x] **Phase 4** — Prediction engine (forecasts KPI values 1h/4h/24h ahead, flags predicted degradation)
 - [ ] Phase 5 — Dashboard + alerting
+
+## How Prediction Works (Phase 4)
+
+1. **`feature_engineering.py`** — turns raw KPI history into "clues" a
+   model can learn from: recent values (15 min / 1 hour / 1 day ago),
+   rolling averages and trend, plus time-of-day and day-of-week
+   (using sin/cos "cyclical encoding" so 11pm and midnight are
+   correctly understood as close together).
+2. **`forecaster.py`** — trains a separate RandomForest model per
+   (node, KPI, horizon) combination — one model each for "1 hour
+   ahead," "4 hours ahead," and "24 hours ahead" — and predicts the
+   KPI's likely future value from the most recent data.
+3. **`degradation_predictor.py`** — runs every predicted value through
+   the SAME threshold rules from Phase 2, so a "predicted critical"
+   means exactly the same thing as a "current critical," and produces
+   ready-to-display alert messages like *"[CRITICAL] In ~4h, Attach
+   Success Rate on node_1 is predicted to reach 91.1%"*.
+
+**Note on training time:** training all models (3 nodes × 15 KPIs × 3
+horizons = 135 models) took about 3 minutes on this sandbox's single
+CPU core; a real server with more cores will be significantly faster
+(the code already uses all available cores via `n_jobs=-1`). In
+production, you'd train periodically (e.g. nightly) and reuse the
+trained `KPIForecaster` for fast predictions throughout the day.
 
 ## How Health Scoring Works (Phase 3)
 
