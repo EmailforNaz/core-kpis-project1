@@ -8,13 +8,56 @@ mobile operator's network.
 Every line of code in this project has a plain-English comment above
 it, written so a 6th-grade student could follow along.
 
-## Project Status: Phase 4 Complete ✅
+## Project Status: All 5 Phases Complete ✅
 
 - [x] **Phase 1** — Project skeleton, config system, swappable data layer (CSV ↔ MySQL), KPI data simulator
 - [x] **Phase 2** — Anomaly detection engine (threshold + statistical + ML, combined)
 - [x] **Phase 3** — Health scoring system (0–100 score, per-node + network-wide, with trend)
 - [x] **Phase 4** — Prediction engine (forecasts KPI values 1h/4h/24h ahead, flags predicted degradation)
-- [ ] Phase 5 — Dashboard + alerting
+- [x] **Phase 5** — Interactive dashboard (Streamlit) + alerting system
+
+## Running the Dashboard (Phase 5)
+
+```bash
+pip install -r requirements.txt
+streamlit run src/dashboard/app.py
+```
+
+This opens a browser tab with: overall network health, per-node health
+cards, a live anomaly table, predicted-degradation alerts, and an
+interactive KPI trend chart with warning/critical reference lines.
+
+**Note:** the dashboard was written carefully following correct
+Streamlit conventions, but — unlike every other part of this project —
+it could not be test-run in the sandbox this was built in (no internet
+access to install Streamlit there). All the underlying data logic it
+depends on WAS fully tested separately. Please let me know what you
+see when you run it, especially if anything looks off.
+
+## Running Everything Without a Dashboard
+
+```bash
+python run_full_pipeline.py
+```
+Runs all 5 phases end-to-end from the command line: loads data, detects
+anomalies, scores health, predicts degradation, and sends alerts
+(console + `data/alerts.log`). Good for a quick sanity check or as a
+starting point for a scheduled job (e.g. cron) on a real server.
+
+## Alerting (Phase 5)
+
+`src/dashboard/alerting.py`'s `AlertManager` logs every warning/critical
+anomaly and predicted-degradation alert to `data/alerts.log`, and
+prints them to the console. It's built to make adding REAL
+notifications (email, SMS, Slack) later a one-function job — see the
+`add_notifier()` docstring for a ready-to-fill-in email example. No
+other code in the project needs to change when you wire up real
+notifications.
+
+**Production note:** `run_full_pipeline.py` currently re-analyzes the
+full historical dataset every run (fine for testing, but would
+duplicate-alert on old problems in production) — in a real deployment,
+feed only new data since the last run into `process_anomaly_results()`.
 
 ## How Prediction Works (Phase 4)
 
